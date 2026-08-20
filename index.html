@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Airwave Max XR — Lose Yourself in Sound</title>
+<meta name="description" content="Airwave Max XR. Precision acoustics, adaptive silence and considered industrial design in one uncompromising headphone." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+  /* ============================================================
+     0. RESET & BASE
+  ============================================================ */
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:auto; }
+  html, body { height:100%; }
+
+  :root {
+    --bg-primary:#050505;
+    --bg-secondary:#0B0B0D;
+    --surface:#121216;
+    --text-primary:#F5F5F3;
+    --text-secondary:rgba(255,255,255,.58);
+    --text-tertiary:rgba(255,255,255,.34);
+    --border:rgba(255,255,255,.10);
+    --border-strong:rgba(255,255,255,.18);
+    --accent:#B8FF5A;
+
+    --font-display:'Cormorant Garamond', 'Times New Roman', serif;
+    --font-body:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    --nav-h:72px;
+    --ease-out:cubic-bezier(.19,1,.22,1);
+  }
+
+  body {
+    background:var(--bg-primary);
+    color:var(--text-primary);
+    font-family:var(--font-body);
+    font-weight:400;
+    line-height:1.4;
+    overflow-x:hidden;
+    width:100%;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  img, video, canvas { display:block; max-width:100%; }
+
+  a { color:inherit; text-decoration:none; }
+  button { font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+  ul { list-style:none; }
+
+  ::selection { background:var(--accent); color:#050505; }
+
+  a:focus-visible,
+  button:focus-visible,
+  [tabindex]:focus-visible {
+    outline:1px solid var(--accent);
+    outline-offset:4px;
+  }
+
+  .sr-only {
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  }
+
+  /* ============================================================
+     1. LOADER
+  ============================================================ */
+  #loader {
+    position:fixed; inset:0; z-index:1000;
+    background:#050505;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:28px;
+  }
+  #loader .loader-mark {
+    font-family:var(--font-display);
+    font-size:clamp(28px, 4vw, 40px);
+    letter-spacing:0.35em;
+    font-weight:500;
+    color:var(--text-primary);
+  }
+  #loader .loader-copy {
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--text-secondary);
+  }
+  #loader .loader-bar-track {
+    width:220px; height:1px; background:rgba(255,255,255,.12);
+    position:relative; overflow:hidden;
+  }
+  #loader .loader-bar-fill {
+    position:absolute; left:0; top:0; height:100%; width:0%;
+    background:var(--text-primary);
+    transition:width .12s linear;
+  }
+  #loader .loader-pct {
+    font-size:11px; letter-spacing:.1em; color:var(--text-tertiary);
+    font-variant-numeric:tabular-nums;
+  }
+  #loader.is-hidden { pointer-events:none; }
+
+  /* ============================================================
+     2. ATMOSPHERE — GRAIN / VIGNETTE
+  ============================================================ */
+  #grain {
+    position:fixed; inset:0; z-index:900; pointer-events:none;
+    opacity:.035; mix-blend-mode:overlay;
+  }
+  #global-vignette {
+    position:fixed; inset:0; z-index:5; pointer-events:none;
+    background:radial-gradient(circle at center, transparent 55%, rgba(0,0,0,.4) 100%);
+  }
+
+  /* ============================================================
+     3. CURSOR
+  ============================================================ */
+  #cursor {
+    position:fixed; top:0; left:0; width:16px; height:16px;
+    border:1px solid rgba(245,245,243,.7); border-radius:50%;
+    pointer-events:none; z-index:2000; mix-blend-mode:difference;
+    transform:translate(-50%,-50%);
+    transition:width .25s var(--ease-out), height .25s var(--ease-out), border-color .25s;
+    will-change:transform;
+  }
+  #cursor.is-active { width:34px; height:34px; }
+  body.no-custom-cursor #cursor { display:none; }
+
+  /* ============================================================
+     4. NAVIGATION
+  ============================================================ */
+  .nav {
+    position:fixed; top:0; left:0; width:100%; height:var(--nav-h);
+    z-index:800;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 clamp(20px, 4vw, 48px);
+    background:#000000;
+    border-bottom:1px solid var(--border);
+    transition:border-color .5s var(--ease-out);
+  }
+  .nav.nav--scrolled { border-bottom-color:var(--border-strong); }
+  .nav__brand {
+    font-size:12px; font-weight:600; letter-spacing:.18em;
+  }
+  .nav__links {
+    display:flex; align-items:center; gap:clamp(14px, 2vw, 28px);
+  }
+  .nav__links a {
+    font-size:12px; letter-spacing:.06em; color:var(--text-secondary);
+    position:relative; padding-bottom:4px; white-space:nowrap;
+  }
+  .nav__links a::after {
+    content:''; position:absolute; left:0; bottom:0; width:100%; height:1px;
+    background:var(--text-primary); transform:scaleX(0); transform-origin:right;
+    transition:transform .4s var(--ease-out);
+  }
+  .nav__links a:hover { color:var(--text-primary); }
+  .nav__links a:hover::after { transform:scaleX(1); transform-origin:left; }
+  .nav__cta {
+    border:1px solid var(--border-strong); padding:8px 16px; font-size:11px;
+    letter-spacing:.08em; border-radius:2px; overflow:hidden; position:relative;
+  }
+  .nav__links { display:none; }
+  .nav__icons { display:flex; align-items:center; gap:18px; }
+  .nav__icons button {
+    display:flex; align-items:center; justify-content:center;
+    width:32px; height:32px; color:var(--text-secondary);
+    transition:color .3s var(--ease-out);
+  }
+  .nav__icons button:hover { color:var(--text-primary); }
+  .nav__icons svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.5; }
+  @media (min-width: 900px) { .nav__links { display:flex; } }
+
+  /* ============================================================
+     5. SCROLL PROMPT
+  ============================================================ */
+  .scroll-prompt {
+    position:fixed; left:50%; bottom:36px; transform:translateX(-50%);
+    z-index:60; display:flex; flex-direction:column; align-items:center; gap:12px;
+    opacity:1; transition:opacity .6s var(--ease-out);
+  }
+  .scroll-prompt span {
+    font-size:10px; letter-spacing:.2em; color:var(--text-secondary);
+  }
+  .scroll-prompt .line {
+    width:1px; height:34px; background:rgba(255,255,255,.18); position:relative; overflow:hidden;
+  }
+  .scroll-prompt .line::after {
+    content:''; position:absolute; top:-100%; left:0; width:100%; height:100%;
+    background:var(--text-primary);
+    animation:promptDrop 1.8s ease-in-out infinite;
+  }
+  @keyframes promptDrop {
+    0% { transform:translateY(-100%); }
+    60% { transform:translateY(200%); }
+    100% { transform:translateY(200%); }
+  }
+  .scroll-prompt.is-hidden { opacity:0; pointer-events:none; }
+
+  /* ============================================================
+     6. PROGRESS INDICATOR
+  ============================================================ */
+  .progress-rail {
+    position:fixed; right:28px; top:50%; transform:translateY(-50%);
+    z-index:60; display:none; flex-direction:column; align-items:center; gap:10px;
+  }
+  @media (min-width: 900px) { .progress-rail { display:flex; } }
+  .progress-rail .cap { font-size:9px; letter-spacing:.1em; color:var(--text-tertiary); }
+  .progress-rail .track {
+    width:1px; height:140px; background:rgba(255,255,255,.14); position:relative;
+  }
+  .progress-rail .fill {
+    position:absolute; top:0; left:0; width:100%; height:0%;
+    background:var(--text-primary);
+  }
+  .progress-rail .dot {
+    position:absolute; left:50%; top:0%; width:5px; height:5px; border-radius:50%;
+    background:var(--accent); transform:translate(-50%,-50%);
+  }
+
+  /* ============================================================
+     7. PRODUCT FILM
+  ============================================================ */
+  .product-film {
+    position:relative; width:100%; height:800vh; background:var(--bg-primary);
+  }
+  @media (max-width: 768px) { .product-film { height:600vh; } }
+
+  .product-film__sticky {
+    position:sticky; top:0; width:100%; height:100vh; height:100dvh;
+    overflow:hidden; background:var(--bg-primary);
+  }
+
+  #productCanvas {
+    position:absolute; inset:0; width:100vw; height:100vh; height:100dvh;
+  }
+
+  .film-vignette {
+    position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(circle at center, transparent 45%, rgba(0,0,0,.35) 100%);
+  }
+  .film-atmosphere {
+    position:absolute; inset:0; pointer-events:none; opacity:0;
+    transition:opacity 1s var(--ease-out), background 1s var(--ease-out);
+    mix-blend-mode:multiply;
+  }
+  [data-atmosphere="anc"] .film-atmosphere { opacity:.55; background:radial-gradient(circle at 60% 40%, transparent 30%, #000 100%); }
+  [data-atmosphere="comfort"] .film-atmosphere { opacity:.35; background:radial-gradient(circle at 50% 60%, rgba(255,190,140,.25), transparent 70%); mix-blend-mode:screen; }
+  [data-atmosphere="battery"] .film-atmosphere { opacity:.25; background:radial-gradient(circle at 50% 50%, rgba(184,255,90,.08), transparent 70%); mix-blend-mode:screen; }
+
+  /* ---- story panels ---- */
+  .story-panel {
+    position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center;
+    padding:0 clamp(24px, 6vw, 96px); pointer-events:none; opacity:0; will-change:opacity, transform, filter;
+  }
+  .story-panel__inner { max-width:640px; }
+  .story-panel--align-left { align-items:flex-start; text-align:left; }
+  .story-panel--align-right { align-items:flex-end; text-align:right; margin-left:auto; }
+  .story-panel--align-right .story-panel__inner { margin-left:auto; }
+  .story-panel--align-center { align-items:center; text-align:center; }
+  .story-panel--align-center .story-panel__inner { margin:0 auto; }
+
+  .eyebrow {
+    font-size:11px; letter-spacing:.22em; color:var(--text-secondary); margin-bottom:18px;
+    text-transform:uppercase;
+  }
+  .story-title {
+    font-family:var(--font-display); font-weight:500;
+    font-size:clamp(40px, 6vw, 84px); line-height:1.02; letter-spacing:-.01em;
+  }
+  .story-title span { display:block; overflow:hidden; }
+  .story-body {
+    margin-top:22px; max-width:440px; font-size:clamp(14px,1.1vw,17px);
+    color:var(--text-secondary); line-height:1.6; font-weight:400;
+  }
+  .story-panel--align-right .story-body { margin-left:auto; }
+  .story-panel--align-center .story-body { margin-left:auto; margin-right:auto; }
+  .micro-label {
+    margin-top:26px; font-size:10px; letter-spacing:.18em; color:var(--text-tertiary);
+    text-transform:uppercase;
+  }
+
+  /* intro chapter */
+  .story-panel--intro .story-title {
+    font-size:clamp(52px, 9vw, 130px); letter-spacing:.02em;
+  }
+  .intro-tagline {
+    margin-top:8px; font-family:var(--font-display); font-style:italic; font-weight:500;
+    font-size:clamp(20px, 2.4vw, 30px); color:var(--text-primary);
+  }
+  .intro-caption {
+    margin-top:20px; font-size:12px; letter-spacing:.05em; color:var(--text-secondary);
+  }
+
+  /* background word */
+  .bg-word {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-weight:600;
+    font-size:clamp(120px, 22vw, 380px); color:#fff; opacity:.025; letter-spacing:.02em;
+    pointer-events:none; white-space:nowrap; z-index:-1;
+  }
+
+  /* rings (spatial audio) */
+  .story-rings { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:-1; }
+  .story-rings .ring {
+    position:absolute; border:1px solid rgba(255,255,255,.14); border-radius:50%;
+    width:32vmin; height:32vmin; animation:ringPulse 6s ease-in-out infinite;
+  }
+  .story-rings .ring:nth-child(2) { width:48vmin; height:48vmin; animation-delay:1.4s; }
+  .story-rings .ring:nth-child(3) { width:64vmin; height:64vmin; animation-delay:2.8s; }
+  @keyframes ringPulse {
+    0% { transform:scale(.9); opacity:0; }
+    30% { opacity:.6; }
+    100% { transform:scale(1.08); opacity:0; }
+  }
+
+  /* engineering labels with connector lines */
+  .spec-labels { margin-top:30px; display:flex; flex-direction:column; gap:14px; }
+  .spec-labels .row { display:flex; align-items:center; gap:12px; }
+  .spec-labels .row .tick { width:22px; height:1px; background:rgba(255,255,255,.35); flex-shrink:0; }
+  .spec-labels .row span:last-child { font-size:10px; letter-spacing:.16em; color:var(--text-tertiary); text-transform:uppercase; }
+  .story-panel--align-right .spec-labels .row { flex-direction:row-reverse; }
+
+  /* battery big number */
+  .battery-figure { margin-top:28px; }
+  .battery-figure .num {
+    font-family:var(--font-display); font-weight:500; font-size:clamp(60px,9vw,130px); line-height:1;
+  }
+  .battery-figure .unit { margin-top:6px; font-size:11px; letter-spacing:.2em; color:var(--text-secondary); }
+
+  /* final reveal */
+  .story-panel--reveal .story-title { font-size:clamp(44px, 7vw, 96px); }
+  .reveal-actions { margin-top:36px; display:flex; gap:16px; pointer-events:auto; flex-wrap:wrap; justify-content:center; }
+
+  /* ============================================================
+     8. BUTTONS
+  ============================================================ */
+  .btn {
+    position:relative; display:inline-flex; align-items:center; gap:10px;
+    padding:15px 28px; font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+    border-radius:2px; overflow:hidden; isolation:isolate;
+  }
+  .btn::before {
+    content:''; position:absolute; inset:0; background:var(--text-primary);
+    transform:translateX(-101%); transition:transform .5s var(--ease-out); z-index:-1;
+  }
+  .btn:hover::before { transform:translateX(0); }
+  .btn-primary { border:1px solid var(--text-primary); color:var(--text-primary); }
+  .btn-primary:hover { color:#050505; }
+  .btn-ghost { border:1px solid var(--border-strong); color:var(--text-secondary); }
+  .btn-ghost:hover { color:#050505; }
+  .btn .arrow { transition:transform .4s var(--ease-out); }
+  .btn:hover .arrow { transform:translateX(4px); }
+
+  /* ============================================================
+     9. POST-FILM SECTIONS
+  ============================================================ */
+  .fade-seam {
+    position:relative; height:1px; background:linear-gradient(to bottom, transparent, var(--bg-primary));
+  }
+
+  section { position:relative; }
+
+  .statement {
+    padding:clamp(120px,18vw,220px) 24px; text-align:center; background:var(--bg-primary);
+  }
+  .statement h2 {
+    font-family:var(--font-display); font-weight:500; font-size:clamp(32px,4.2vw,56px);
+    max-width:760px; margin:0 auto; line-height:1.15;
+  }
+  .statement p {
+    margin:26px auto 0; max-width:560px; color:var(--text-secondary); font-size:15px; line-height:1.7;
+  }
+
+  /* feature grid — bento / masonry */
+  .bento-grid {
+    display:grid; grid-template-columns:repeat(3,1fr); grid-auto-rows:minmax(150px,auto);
+    gap:18px;
+    margin:0 clamp(20px,4vw,48px) clamp(80px,10vw,140px);
+  }
+  .bento-card {
+    position:relative; overflow:hidden; border-radius:22px;
+    padding:clamp(24px,2.4vw,32px);
+    display:flex; flex-direction:column; justify-content:flex-start;
+    color:var(--text-primary);
+    transition:transform .5s var(--ease-out);
+  }
+  .bento-card:hover { transform:translateY(-4px); }
+  .bento-card .b-eyebrow { font-size:10px; letter-spacing:.16em; text-transform:uppercase; opacity:.6; font-weight:600; margin-bottom:auto; }
+  .bento-card h3 {
+    font-family:var(--font-body); font-weight:700; letter-spacing:-.01em;
+    font-size:clamp(22px,2.2vw,30px); line-height:1.14; margin-top:auto;
+  }
+
+  /* Each card layers: a legibility gradient, a user-supplied photo (./images/*.jpg),
+     then the original hand-tuned gradient as a guaranteed fallback if the photo is
+     missing or fails to load — the photo layer just renders transparent in that case. */
+  .bento-card > * { position:relative; z-index:1; }
+
+  .b-battery { grid-column:1; grid-row:1; min-height:300px;
+    background-image:
+      linear-gradient(190deg, rgba(4,7,3,.1) 0%, rgba(4,7,3,.72) 100%),
+      url('./images/battery.jpg'),
+      radial-gradient(130% 140% at 15% 0%, #253a20 0%, #0d130c 58%, #070907 100%);
+    background-size:cover,cover,cover; background-position:center; background-repeat:no-repeat; }
+  .b-battery .b-figure { margin-top:auto; }
+  .b-battery .num { font-family:var(--font-body); font-weight:800; font-size:clamp(46px,5vw,66px); line-height:1; }
+  .b-battery .unit { font-size:12px; letter-spacing:.1em; text-transform:uppercase; opacity:.65; margin-top:6px; }
+
+  .b-spatial { grid-column:2; grid-row:1; min-height:260px; justify-content:flex-end;
+    background-image:
+      linear-gradient(200deg, rgba(10,12,14,.05) 0%, rgba(10,12,14,.7) 100%),
+      url('./images/spatial.jpg'),
+      linear-gradient(160deg, #4c5762 0%, #262b30 62%, #17181b 100%);
+    background-size:cover,cover,cover; background-position:center; background-repeat:no-repeat; }
+
+  .b-gaming { grid-column:3; grid-row:1; min-height:230px;
+    background-image:
+      linear-gradient(190deg, rgba(6,5,4,.1) 0%, rgba(6,5,4,.72) 100%),
+      url('./images/gaming.jpg'),
+      radial-gradient(85% 85% at 85% 95%, rgba(255,138,58,.32), transparent 62%), #0a0a0c;
+    background-size:cover,cover,cover,cover; background-position:center; background-repeat:no-repeat; }
+
+  .b-durafold { grid-column:1; grid-row:2; min-height:190px; justify-content:flex-end;
+    background-image:
+      linear-gradient(190deg, rgba(4,4,5,.05) 0%, rgba(4,4,5,.68) 100%),
+      url('./images/durafold.jpg'), none;
+    background-color:#0a0a0c;
+    background-size:cover,cover; background-position:center; background-repeat:no-repeat; }
+  .b-durafold::before {
+    content:''; position:absolute; right:-18%; top:8%; width:65%; height:65%; z-index:0;
+    border-radius:50%; border:1px solid rgba(255,255,255,.08);
+  }
+
+  .b-anc { grid-column:2; grid-row:2 / span 2; min-height:330px;
+    align-items:center; text-align:center; justify-content:center;
+    background-image:
+      linear-gradient(200deg, rgba(10,14,7,.08) 0%, rgba(8,11,6,.66) 100%),
+      url('./images/anc.jpg'),
+      radial-gradient(120% 120% at 30% 10%, #75915a 0%, #3b4a2c 55%, #182015 100%);
+    background-size:cover,cover,cover; background-position:center; background-repeat:no-repeat; }
+  .b-anc h3 { margin-top:0; font-size:clamp(24px,2.6vw,34px); }
+
+  .b-hfa { grid-column:3; grid-row:2; min-height:190px; gap:14px; justify-content:flex-start;
+    background-image:
+      linear-gradient(190deg, rgba(4,4,5,.05) 0%, rgba(4,4,5,.68) 100%),
+      url('./images/hfa.jpg'), none;
+    background-color:#0a0a0c;
+    background-size:cover,cover; background-position:center; background-repeat:no-repeat; }
+  .b-hfa .badge {
+    display:inline-block; border:1px solid rgba(255,255,255,.85); border-radius:6px;
+    padding:9px 14px; font-weight:800; letter-spacing:.03em; font-size:18px; margin-bottom:auto;
+    background:rgba(10,10,12,.5);
+  }
+  .b-hfa h3 { font-size:15px; font-weight:600; opacity:.75; letter-spacing:.01em; text-transform:none; margin-top:14px; }
+
+  .b-drivers { grid-column:1; grid-row:3; min-height:230px; justify-content:flex-end;
+    background-image:
+      linear-gradient(190deg, rgba(4,4,5,.05) 0%, rgba(4,4,5,.7) 100%),
+      url('./images/drivers.jpg'), none;
+    background-color:#0a0a0c;
+    background-size:cover,cover; background-position:center; background-repeat:no-repeat; }
+  .b-drivers .rings-deco { position:absolute; left:50%; top:36%; transform:translate(-50%,-50%); width:110px; height:110px; z-index:0; }
+  .b-drivers .rings-deco span { position:absolute; inset:0; border-radius:50%; border:1px solid rgba(198,148,90,.5); }
+  .b-drivers .rings-deco span:nth-child(2) { inset:16px; border-color:rgba(198,148,90,.75); }
+  .b-drivers .rings-deco span:nth-child(3) { inset:32px; border:none; background:radial-gradient(circle, #caa06a, #5b3f22); }
+
+  .b-pairing { grid-column:3; grid-row:3; min-height:190px; justify-content:flex-end;
+    color:#111116;
+    background-image:
+      linear-gradient(190deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.55) 100%),
+      url('./images/pairing.jpg'), none;
+    background-color:#EDEDE7;
+    background-size:cover,cover; background-position:center; background-repeat:no-repeat; }
+  .b-pairing .b-eyebrow { opacity:.5; }
+
+  @media (max-width:760px) {
+    .bento-grid { grid-template-columns:1fr; }
+    .bento-grid > div { grid-column:auto !important; grid-row:auto !important; min-height:200px; }
+    .b-anc { min-height:260px; }
+  }
+
+  /* specs */
+  .specs { padding:clamp(100px,14vw,180px) clamp(20px,6vw,80px); background:var(--bg-secondary); }
+  .specs__head { max-width:640px; margin-bottom:clamp(50px,7vw,90px); }
+  .specs__head h2 {
+    font-family:var(--font-display); font-weight:500; font-size:clamp(30px,4vw,52px); line-height:1.1;
+  }
+
+  .specs__group { max-width:960px; }
+  .specs__group + .specs__group { margin-top:clamp(56px,7vw,84px); }
+  .specs__subhead {
+    font-family:var(--font-body); font-weight:700; font-size:12px; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--text-primary); margin-bottom:22px;
+  }
+
+  /* Key Features — two-column list */
+  .feature-rows {
+    display:grid; grid-template-columns:repeat(2,1fr);
+    border-top:1px solid var(--border);
+  }
+  .feature-row {
+    padding:20px 24px 20px 4px; border-bottom:1px solid var(--border);
+    transition:padding-left .35s var(--ease-out), border-color .35s var(--ease-out);
+  }
+  .feature-row:nth-child(odd) { border-right:1px solid var(--border); }
+  .feature-row:hover { padding-left:14px; border-bottom-color:var(--border-strong); }
+  .feature-row h4 { font-family:var(--font-body); font-weight:600; font-size:15px; margin-bottom:6px; }
+  .feature-row p { font-size:13px; color:var(--text-secondary); line-height:1.55; }
+
+  /* Specifications — grouped table */
+  .spec-table { border-top:1px solid var(--border); }
+  .spec-table__row {
+    display:grid; grid-template-columns:150px 1fr 1fr; gap:20px; align-items:center;
+    padding:18px 4px; border-bottom:1px solid var(--border);
+    transition:padding-left .35s var(--ease-out), border-color .35s var(--ease-out);
+  }
+  .spec-table__row:hover { padding-left:14px; border-bottom-color:var(--border-strong); }
+  .spec-table__row .cat { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-tertiary); font-weight:600; }
+  .spec-table__row .name { font-size:14px; color:var(--text-secondary); }
+  .spec-table__row .val { font-family:var(--font-display); font-size:clamp(16px,1.8vw,22px); font-weight:400; }
+
+  @media (max-width:640px) {
+    .feature-rows { grid-template-columns:1fr; }
+    .feature-row:nth-child(odd) { border-right:none; }
+    .spec-table__row { grid-template-columns:70px 1fr; row-gap:6px; }
+    .spec-table__row .val { grid-column:2 / 3; grid-row:2; font-size:17px; }
+  }
+
+  /* final CTA */
+  .final-cta {
+    position:relative; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:120px 24px; overflow:hidden; background:var(--bg-primary);
+  }
+  .final-cta__silhouette {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;
+  }
+  .final-cta__silhouette span {
+    font-family:var(--font-display); font-weight:600; font-size:clamp(140px,26vw,460px);
+    color:#fff; opacity:.03; letter-spacing:.02em;
+  }
+  .final-cta h2 {
+    font-family:var(--font-display); font-weight:500; font-size:clamp(46px,8vw,120px); line-height:.98;
+  }
+  .final-cta .tag {
+    margin-top:22px; font-family:var(--font-display); font-style:italic; font-size:clamp(18px,2vw,26px); color:var(--text-secondary);
+  }
+  .final-cta .actions { margin-top:44px; display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
+
+  /* footer */
+  footer {
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;
+    padding:28px clamp(20px,4vw,48px); border-top:1px solid var(--border);
+    font-size:10px; letter-spacing:.14em; color:var(--text-tertiary); text-transform:uppercase;
+  }
+
+  /* reveal-on-scroll for post-film content */
+  .reveal-up { opacity:0; transform:translateY(28px); transition:opacity .9s var(--ease-out), transform .9s var(--ease-out); }
+  .reveal-up.is-visible { opacity:1; transform:translateY(0); }
+
+  /* ============================================================
+     10. REDUCED MOTION FALLBACK
+  ============================================================ */
+  .rm-story {
+    display:none;
+  }
+  body.reduced-motion .product-film { height:100vh; height:100dvh; }
+  body.reduced-motion .product-film__sticky { position:relative; }
+  body.reduced-motion .story-panel { display:none; }
+  body.reduced-motion .scroll-prompt,
+  body.reduced-motion .progress-rail { display:none; }
+  body.reduced-motion .rm-story {
+    display:block; background:var(--bg-primary); padding:clamp(80px,10vw,140px) clamp(20px,6vw,80px);
+  }
+  body.reduced-motion .rm-chapter { max-width:640px; margin:0 auto clamp(80px,10vw,120px); }
+  body.reduced-motion .rm-chapter:last-child { margin-bottom:0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-prompt .line::after { animation:none; }
+    .story-rings .ring { animation:none; }
+  }
+
+  /* ============================================================
+     11. MOBILE
+  ============================================================ */
+  @media (max-width:768px) {
+    .story-panel { padding:0 24px; }
+    .story-panel__inner { max-width:100%; }
+    .story-body { max-width:100%; }
+    .story-panel--align-left, .story-panel--align-right { align-items:flex-start; text-align:left; margin-left:0; }
+    .story-panel--align-left .story-body,
+    .story-panel--align-right .story-body { margin-left:0; }
+  }
+
+  @media (pointer:coarse) { #cursor { display:none; } }
+</style>
+</head>
+<body>
+
+<div id="cursor" aria-hidden="true"></div>
+<canvas id="grain" aria-hidden="true"></canvas>
+<div id="global-vignette" aria-hidden="true"></div>
+
+<div id="loader" role="status" aria-live="polite">
+  <div class="loader-mark">AIRWAVE</div>
+  <div class="loader-copy">Preparing your listening experience</div>
+  <div class="loader-bar-track"><div class="loader-bar-fill" id="loaderFill"></div></div>
+  <div class="loader-pct" id="loaderPct">0%</div>
+</div>
+
+<nav class="nav" id="nav">
+  <div class="nav__brand">NOISE</div>
+  <ul class="nav__links">
+    <li><a href="#">Master Series</a></li>
+    <li><a href="#">Smart Watches</a></li>
+    <li><a href="#sound-anchor">Audio</a></li>
+    <li><a href="#">Power Series</a></li>
+    <li><a href="#">Gift Store</a></li>
+    <li><a href="#">New Launches</a></li>
+  </ul>
+  <div class="nav__icons">
+    <button type="button" aria-label="Search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+    <button type="button" aria-label="Account">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+    </button>
+    <button type="button" aria-label="Cart">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1.2 11.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="scroll-prompt" id="scrollPrompt">
+  <span>SCROLL TO EXPLORE</span>
+  <div class="line"></div>
+</div>
+
+<div class="progress-rail" id="progressRail" aria-hidden="true">
+  <span class="cap">01</span>
+  <div class="track"><div class="fill" id="progressFill"></div><div class="dot" id="progressDot"></div></div>
+  <span class="cap">09</span>
+</div>
+
+<main id="overview">
+  <section class="product-film" id="productFilm" aria-label="Airwave Max XR cinematic product film">
+    <div class="product-film__sticky" id="filmSticky">
+
+      <video id="sourceVideo" muted playsinline preload="auto" style="display:none"
+        src="./Cinematic_headphone_product_comm…_202608191931.mp4"></video>
+
+      <canvas id="productCanvas" role="img" aria-label="Airwave Max XR headphone, rendered frame-by-frame as you scroll"></canvas>
+
+      <div class="film-atmosphere" aria-hidden="true"></div>
+      <div class="film-vignette" aria-hidden="true"></div>
+
+      <!-- CHAPTER 01 — INTRO -->
+      <div class="story-panel story-panel--align-center story-panel--intro" data-start="0.00" data-end="0.12" data-fadein="0" data-fadeout="0.55">
+        <div class="story-panel__inner">
+          <h1 class="story-title intro-brand"><span>AIRWAVE</span></h1>
+          <h1 class="story-title intro-brand"><span>MAX XR Headphone</span></h1>
+          <div class="intro-tagline">Hear beyond.</div>
+          <div class="intro-caption">Precision audio engineered for deep immersion.</div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 02 — SOUND -->
+      <div class="story-panel story-panel--align-left" id="sound-anchor" data-start="0.12" data-end="0.25">
+        <div class="story-panel__inner">
+          <div class="eyebrow">01 / SOUND</div>
+          <h2 class="story-title"><span>Hear every</span><span>hidden detail.</span></h2>
+          <p class="story-body">Engineered for clarity, depth and separation across every layer of your music.</p>
+          <div class="micro-label">High-Fidelity Acoustic System</div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 03 — ANC -->
+      <div class="bg-word" data-start="0.25" data-end="0.38">SILENCE</div>
+      <div class="story-panel story-panel--align-right" id="anc-anchor" data-start="0.25" data-end="0.38">
+        <div class="story-panel__inner">
+          <div class="eyebrow">02 / SILENCE</div>
+          <h2 class="story-title"><span>The world</span><span>falls away.</span></h2>
+          <p class="story-body">Adaptive noise control intelligently responds to your environment so the only thing left is the sound.</p>
+        </div>
+      </div>
+
+      <!-- CHAPTER 04 — SPATIAL AUDIO -->
+      <div class="story-rings" data-start="0.38" data-end="0.51"><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+      <div class="story-panel story-panel--align-center" data-start="0.38" data-end="0.51">
+        <div class="story-panel__inner">
+          <h2 class="story-title"><span>Sound.</span><span>Everywhere.</span></h2>
+          <p class="story-body">A wider, dimensional listening experience that surrounds you instead of simply playing beside you.</p>
+        </div>
+      </div>
+
+      <!-- CHAPTER 05 — ENGINEERING -->
+      <div class="story-panel story-panel--align-left" data-start="0.51" data-end="0.64">
+        <div class="story-panel__inner">
+          <div class="eyebrow">03 / ENGINEERING</div>
+          <h2 class="story-title"><span>Built around</span><span>the sound.</span></h2>
+          <div class="spec-labels">
+            <div class="row"><span class="tick"></span><span>Custom Acoustic Driver</span></div>
+            <div class="row"><span class="tick"></span><span>Precision-Tuned Chamber</span></div>
+            <div class="row"><span class="tick"></span><span>Low Distortion Architecture</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 06 — COMFORT -->
+      <div class="story-panel story-panel--align-right" data-start="0.64" data-end="0.76">
+        <div class="story-panel__inner">
+          <h2 class="story-title"><span>Designed to</span><span>disappear.</span></h2>
+          <p class="story-body">Soft-touch materials and balanced ergonomics make long listening sessions feel effortless.</p>
+          <div class="spec-labels">
+            <div class="row"><span class="tick"></span><span>Soft-Touch Cushions</span></div>
+            <div class="row"><span class="tick"></span><span>Balanced Clamping Force</span></div>
+            <div class="row"><span class="tick"></span><span>All-Day Comfort</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 07 — BATTERY -->
+      <div class="story-panel story-panel--align-center" data-start="0.76" data-end="0.87">
+        <div class="story-panel__inner">
+          <h2 class="story-title"><span>Keep listening.</span></h2>
+          <p class="story-body">Made for long sessions, daily commutes and everything between.</p>
+          <div class="battery-figure">
+            <div class="num">ALL DAY</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 08 — DESIGN -->
+      <div class="story-panel story-panel--align-left" id="design-anchor" data-start="0.87" data-end="0.96">
+        <div class="story-panel__inner">
+          <div class="eyebrow">04 / FORM</div>
+          <h2 class="story-title"><span>Every angle.</span><span>Intentional.</span></h2>
+          <p class="story-body">Sculpted surfaces, considered materials and a silhouette designed to feel unmistakably Airwave.</p>
+        </div>
+      </div>
+
+      <!-- CHAPTER 09 — FINAL REVEAL -->
+      <div class="story-panel story-panel--align-center story-panel--reveal" data-start="0.96" data-end="1.00" data-fadein="0.4" data-fadeout="0">
+        <div class="story-panel__inner">
+          <h2 class="story-title"><span>Airwave Max XR</span></h2>
+          <p class="story-body" style="margin-left:auto;margin-right:auto;">Lose yourself in sound.</p>
+          <div class="reveal-actions">
+            <a class="btn btn-primary" href="#specs">Explore Max XR <span class="arrow">→</span></a>
+            <a class="btn btn-ghost" href="#specs">View Specifications</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="fade-seam" aria-hidden="true"></div>
+
+  <!-- REDUCED MOTION FALLBACK CONTENT -->
+  <section class="rm-story" aria-hidden="false">
+    <div class="rm-chapter" data-anchor="sound">
+      <div class="eyebrow">01 / SOUND</div>
+      <h2 class="story-title" style="font-size:clamp(32px,5vw,56px)">Hear every hidden detail.</h2>
+      <p class="story-body">Engineered for clarity, depth and separation across every layer of your music.</p>
+    </div>
+    <div class="rm-chapter" data-anchor="anc">
+      <div class="eyebrow">02 / SILENCE</div>
+      <h2 class="story-title" style="font-size:clamp(32px,5vw,56px)">The world falls away.</h2>
+      <p class="story-body">Adaptive noise control intelligently responds to your environment so the only thing left is the sound.</p>
+    </div>
+    <div class="rm-chapter">
+      <h2 class="story-title" style="font-size:clamp(32px,5vw,56px)">Sound. Everywhere.</h2>
+      <p class="story-body">A wider, dimensional listening experience that surrounds you instead of simply playing beside you.</p>
+    </div>
+    <div class="rm-chapter">
+      <div class="eyebrow">03 / ENGINEERING</div>
+      <h2 class="story-title" style="font-size:clamp(32px,5vw,56px)">Built around the sound.</h2>
+      <p class="story-body">Custom acoustic driver. Precision-tuned chamber. Low distortion architecture.</p>
+    </div>
+    <div class="rm-chapter">
+      <h2 class="story-title" style="font-size:clamp(32px,5vw,56px)">Designed to disappear.</h2>
+      <p class="story-body">Soft-touch materials and balanced ergonomics make long listening sessions feel effortless.</p>
+    </div>
+    <div class="rm-chapter">
+      <h2 class="story-title" style="font-size:clamp(32px,5vw,56px)">Keep listening.</h2>
+      <p class="story-body">Made for long sessions, daily commutes and everything between. All day.</p>
+    </div>
+    <div class="rm-chapter" data-anchor="design">
+      <div class="eyebrow">04 / FORM</div>
+      <h2 class="story-title" style="font-size:clamp(32px,5vw,56px)">Every angle. Intentional.</h2>
+      <p class="story-body">Sculpted surfaces, considered materials and a silhouette designed to feel unmistakably Airwave.</p>
+    </div>
+  </section>
+
+  <section class="statement">
+    <h2 class="reveal-up">Sound without compromise.</h2>
+    <p class="reveal-up">Airwave Max XR combines precision acoustics, immersive listening and considered industrial design in one uncompromising headphone.</p>
+  </section>
+
+  <section class="bento-grid reveal-up" aria-label="Features">
+    <div class="bento-card b-battery">
+      <div class="b-eyebrow">Battery</div>
+      <div class="b-figure">
+        <div class="num">Up to 120</div>
+        <div class="unit">Hours Playtime</div>
+      </div>
+    </div>
+    <div class="bento-card b-spatial">
+      <h3>Spatial audio</h3>
+    </div>
+    <div class="bento-card b-gaming">
+      <h3>Low latency<br />for gaming</h3>
+    </div>
+    <div class="bento-card b-durafold">
+      <h3>Durafold Tech</h3>
+    </div>
+    <div class="bento-card b-anc">
+      <h3>Active noise<br />cancellation</h3>
+    </div>
+    <div class="bento-card b-hfa">
+      <div class="badge">HFA</div>
+      <h3>High-fidelity Acoustics</h3>
+    </div>
+    <div class="bento-card b-drivers">
+      <div class="rings-deco" aria-hidden="true"><span></span><span></span><span></span></div>
+      <h3>40mm drivers</h3>
+    </div>
+    <div class="bento-card b-pairing">
+      <div class="b-eyebrow">Connectivity</div>
+      <h3>Dual device<br />pairing</h3>
+    </div>
+  </section>
+
+  <section class="specs" id="specs">
+    <div class="specs__head">
+      <h2 class="reveal-up">Engineered<br />down to the detail.</h2>
+    </div>
+
+    <div class="specs__group reveal-up">
+      <div class="specs__subhead">Key Features</div>
+      <div class="feature-rows">
+        <div class="feature-row">
+          <h4>Up to 120 Hours Playtime</h4>
+          <p>Week-long listening without frequent charging.</p>
+        </div>
+        <div class="feature-row">
+          <h4>Fast Charge</h4>
+          <p>10 minutes of charge delivers up to 15 hours of playback.</p>
+        </div>
+        <div class="feature-row">
+          <h4>Active Noise Cancellation</h4>
+          <p>Block distractions for focused, immersive sound.</p>
+        </div>
+        <div class="feature-row">
+          <h4>40mm Dynamic Drivers</h4>
+          <p>Powerful bass, clear vocals, and balanced audio.</p>
+        </div>
+        <div class="feature-row">
+          <h4>Spatial Audio</h4>
+          <p>Experience layered sound with added depth and dimension.</p>
+        </div>
+        <div class="feature-row">
+          <h4>Low Latency Performance</h4>
+          <p>Smooth audio sync for gaming and videos.</p>
+        </div>
+        <div class="feature-row">
+          <h4>Dual Device Pairing</h4>
+          <p>Switch instantly between two connected devices.</p>
+        </div>
+        <div class="feature-row">
+          <h4>BT v6.0</h4>
+          <p>Faster, more stable wireless connectivity.</p>
+        </div>
+        <div class="feature-row">
+          <h4>Type-C Wired Audio</h4>
+          <p>Flexible listening with wired support.</p>
+        </div>
+        <div class="feature-row">
+          <h4>DuraFold Technology</h4>
+          <p>Foldable design built for easy portability.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="specs__group reveal-up">
+      <div class="specs__subhead">Specifications</div>
+      <div class="spec-table">
+        <div class="spec-table__row">
+          <span class="cat">Audio</span>
+          <span class="name">Speaker driver</span>
+          <span class="val">40mm</span>
+        </div>
+        <div class="spec-table__row">
+          <span class="cat"></span>
+          <span class="name">ANC</span>
+          <span class="val">Up to 22dB</span>
+        </div>
+        <div class="spec-table__row">
+          <span class="cat">Battery</span>
+          <span class="name">Playtime</span>
+          <span class="val">Up to 120 hours</span>
+        </div>
+        <div class="spec-table__row">
+          <span class="cat">Connectivity</span>
+          <span class="name">Bluetooth</span>
+          <span class="val">V6.0</span>
+        </div>
+        <div class="spec-table__row">
+          <span class="cat"></span>
+          <span class="name">Wireless range</span>
+          <span class="val">10m</span>
+        </div>
+        <div class="spec-table__row">
+          <span class="cat"></span>
+          <span class="name">Auto pairing</span>
+          <span class="val">Yes</span>
+        </div>
+        <div class="spec-table__row">
+          <span class="cat"></span>
+          <span class="name">Dual device pairing</span>
+          <span class="val">Yes</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final-cta" id="final-cta">
+    <div class="final-cta__silhouette" aria-hidden="true"><span>AIRWAVE</span></div>
+    <h2 class="reveal-up">AIRWAVE<br />MAX XR Headphone</h2>
+    <p class="tag reveal-up">Your music. Nothing else.</p>
+    <div class="actions reveal-up">
+      <a class="btn btn-primary" href="#specs">Buy Max XR <span class="arrow">→</span></a>
+    </div>
+  </section>
+
+  <footer>
+    <div>AIRWAVE</div>
+    <div>Sound / Technology / Support</div>
+    <div>© 2026 AIRWAVE</div>
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+     STATE
+  ============================================================ */
+  var state = {
+    progress: 0,
+    totalFrames: 0,
+    frames: [],
+    highestExtractedIndex: -1,
+    ready: false,
+    renderedFrame: -1,
+    requestedFrame: 0,
+    rafPending: false,
+    canvasCssW: 0,
+    canvasCssH: 0,
+    dpr: 1,
+    isMobile: false,
+    reducedMotion: false,
+    scrollPromptHidden: false
+  };
+
+  var MAX_FRAMES = 150;
+  var MIN_FRAMES = 40;
+  var TARGET_FPS = 24;
+  var EXTRACT_MAX_WIDTH = 1280;
+  var SAFE_BUFFER_RATIO = 0.15;
+  var SAFE_BUFFER_MIN = 12;
+
+  var dom = {};
+  var ctx = null;
+  var chapterEls = [];
+  var chapterConfig = { fadeIn: 0.22, fadeOut: 0.22 };
+  var masterTrigger = null;
+
+  /* ============================================================
+     UTIL
+  ============================================================ */
+  function clamp01(v) { return Math.min(1, Math.max(0, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function debounce(fn, wait) {
+    var t;
+    return function () {
+      var args = arguments, ctx2 = this;
+      clearTimeout(t);
+      t = setTimeout(function () { fn.apply(ctx2, args); }, wait);
+    };
+  }
+
+  function calculateChapterProgress(globalProgress, start, end) {
+    return clamp01((globalProgress - start) / (end - start));
+  }
+
+  function chapterVisual(t, fadeIn, fadeOut) {
+    if (t <= 0 || t >= 1) return { opacity: 0, y: t <= 0 ? 40 : -30, blur: t <= 0 ? 12 : 8 };
+    var opacity, y, blur;
+    if (t < fadeIn) {
+      var p = fadeIn > 0 ? t / fadeIn : 1;
+      opacity = p; y = lerp(40, 0, p); blur = lerp(12, 0, p);
+    } else if (t > 1 - fadeOut) {
+      var p2 = fadeOut > 0 ? (t - (1 - fadeOut)) / fadeOut : 1;
+      opacity = lerp(1, 0, p2); y = lerp(0, -30, p2); blur = lerp(0, 8, p2);
+    } else {
+      opacity = 1; y = 0; blur = 0;
+    }
+    return { opacity: opacity, y: y, blur: blur };
+  }
+
+  /* ============================================================
+     DOM CACHE
+  ============================================================ */
+  function cacheDom() {
+    dom.body = document.body;
+    dom.loader = document.getElementById("loader");
+    dom.loaderFill = document.getElementById("loaderFill");
+    dom.loaderPct = document.getElementById("loaderPct");
+    dom.cursor = document.getElementById("cursor");
+    dom.nav = document.getElementById("nav");
+    dom.scrollPrompt = document.getElementById("scrollPrompt");
+    dom.progressRail = document.getElementById("progressRail");
+    dom.progressFill = document.getElementById("progressFill");
+    dom.progressDot = document.getElementById("progressDot");
+    dom.productFilm = document.getElementById("productFilm");
+    dom.filmSticky = document.getElementById("filmSticky");
+    dom.video = document.getElementById("sourceVideo");
+    dom.canvas = document.getElementById("productCanvas");
+    dom.grain = document.getElementById("grain");
+
+    chapterEls = Array.prototype.map.call(
+      document.querySelectorAll("[data-start][data-end]"),
+      function (el) {
+        return {
+          el: el,
+          start: parseFloat(el.getAttribute("data-start")),
+          end: parseFloat(el.getAttribute("data-end")),
+          fadeIn: el.hasAttribute("data-fadein") ? parseFloat(el.getAttribute("data-fadein")) : chapterConfig.fadeIn,
+          fadeOut: el.hasAttribute("data-fadeout") ? parseFloat(el.getAttribute("data-fadeout")) : chapterConfig.fadeOut,
+          isPanel: el.classList.contains("story-panel")
+        };
+      }
+    );
+  }
+
+  /* ============================================================
+     CURSOR
+  ============================================================ */
+  function setupCursor() {
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      dom.body.classList.add("no-custom-cursor");
+      return;
+    }
+    var x = 0, y = 0, cx = 0, cy = 0;
+    window.addEventListener("mousemove", function (e) { x = e.clientX; y = e.clientY; }, { passive: true });
+
+    function raf() {
+      cx = lerp(cx, x, 0.35);
+      cy = lerp(cy, y, 0.35);
+      dom.cursor.style.transform = "translate(" + cx + "px," + cy + "px) translate(-50%,-50%)";
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    document.addEventListener("mouseover", function (e) {
+      if (e.target.closest && e.target.closest("a, button, .spec-table__row, .feature-row")) {
+        dom.cursor.classList.add("is-active");
+      }
+    });
+    document.addEventListener("mouseout", function (e) {
+      if (e.target.closest && e.target.closest("a, button, .spec-table__row, .feature-row")) {
+        dom.cursor.classList.remove("is-active");
+      }
+    });
+  }
+
+  /* ============================================================
+     GRAIN
+  ============================================================ */
+  function setupGrain() {
+    var gctx = dom.grain.getContext("2d");
+    var w = 160, h = 160;
+    dom.grain.width = w; dom.grain.height = h;
+    dom.grain.style.width = "100vw";
+    dom.grain.style.height = "100vh";
+
+    function paint() {
+      var imgData = gctx.createImageData(w, h);
+      var buf = imgData.data;
+      for (var i = 0; i < buf.length; i += 4) {
+        var v = Math.random() * 255;
+        buf[i] = v; buf[i + 1] = v; buf[i + 2] = v; buf[i + 3] = 255;
+      }
+      gctx.putImageData(imgData, 0, 0);
+    }
+    paint();
+    setInterval(paint, 140);
+  }
+
+  /* ============================================================
+     NAVIGATION
+  ============================================================ */
+  function setupNavigation() {
+    var ticking = false;
+    function onScroll() {
+      if (!ticking) {
+        requestAnimationFrame(function () {
+          dom.nav.classList.toggle("nav--scrolled", window.scrollY > 10);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  function setupScrollPromptFade() {
+    // handled inside updateStory via progress
+  }
+
+  /* ============================================================
+     VIDEO / FRAME PREPARATION
+  ============================================================ */
+  function loadVideo() {
+    return new Promise(function (resolve, reject) {
+      var v = dom.video;
+      function onMeta() {
+        v.removeEventListener("loadedmetadata", onMeta);
+        resolve();
+      }
+      v.addEventListener("loadedmetadata", onMeta);
+      v.addEventListener("error", function () { reject(new Error("Video failed to load")); });
+      v.load();
+    });
+  }
+
+  function seekTo(time) {
+    return new Promise(function (resolve) {
+      function onSeeked() {
+        dom.video.removeEventListener("seeked", onSeeked);
+        resolve();
+      }
+      dom.video.addEventListener("seeked", onSeeked);
+      dom.video.currentTime = time;
+    });
+  }
+
+  function updateLoaderProgress(ratio) {
+    var pct = Math.round(clamp01(ratio) * 100);
+    dom.loaderFill.style.width = pct + "%";
+    dom.loaderPct.textContent = pct + "%";
+  }
+
+  function prepareFrames() {
+    return new Promise(function (resolve) {
+      var duration = dom.video.duration || 1;
+      var total = Math.round(duration * TARGET_FPS);
+      total = Math.max(MIN_FRAMES, Math.min(MAX_FRAMES, total));
+      state.totalFrames = total;
+      state.frames = new Array(total).fill(null);
+
+      var vw = dom.video.videoWidth || 1280;
+      var vh = dom.video.videoHeight || 720;
+      var scale = Math.min(1, EXTRACT_MAX_WIDTH / vw);
+      var outW = Math.round(vw * scale);
+      var outH = Math.round(vh * scale);
+
+      var offscreen = document.createElement("canvas");
+      offscreen.width = outW; offscreen.height = outH;
+      var octx = offscreen.getContext("2d");
+
+      var safeBufferCount = Math.max(SAFE_BUFFER_MIN, Math.round(total * SAFE_BUFFER_RATIO));
+      var bufferReleased = false;
+
+      var i = 0;
+      function extractNext() {
+        if (i >= total) {
+          // release the source video element once extraction is complete
+          try { dom.video.removeAttribute("src"); dom.video.load(); } catch (e) {}
+          return;
+        }
+        var t = total > 1 ? (i / (total - 1)) * duration : 0;
+        t = Math.min(t, Math.max(0, duration - 0.02));
+
+        seekTo(t).then(function () {
+          octx.drawImage(dom.video, 0, 0, outW, outH);
+          try {
+            createImageBitmap(offscreen).then(function (bmp) {
+              state.frames[i] = bmp;
+              state.highestExtractedIndex = i;
+              updateLoaderProgress(i / (total - 1));
+
+              if (!bufferReleased && (i + 1) >= safeBufferCount) {
+                bufferReleased = true;
+                resolve();
+              }
+              i++;
+              extractNext();
+            });
+          } catch (e) {
+            i++;
+            extractNext();
+          }
+        });
+      }
+      extractNext();
+    });
+  }
+
+  /* ============================================================
+     CANVAS
+  ============================================================ */
+  function setupCanvas() {
+    ctx = dom.canvas.getContext("2d");
+    resizeCanvas();
+  }
+
+  function resizeCanvas() {
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+    state.canvasCssW = w;
+    state.canvasCssH = h;
+    state.dpr = dpr;
+    state.isMobile = w < 768;
+
+    dom.canvas.width = Math.round(w * dpr);
+    dom.canvas.height = Math.round(h * dpr);
+    dom.canvas.style.width = w + "px";
+    dom.canvas.style.height = h + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (state.renderedFrame >= 0) renderFrame(state.renderedFrame);
+  }
+
+  function getNearestAvailableFrame(index) {
+    if (state.highestExtractedIndex < 0) return null;
+    var idx = Math.min(index, state.highestExtractedIndex);
+    if (state.frames[idx]) return state.frames[idx];
+    for (var d = 1; d < state.totalFrames; d++) {
+      var lo = idx - d, hi = idx + d;
+      if (lo >= 0 && state.frames[lo]) return state.frames[lo];
+      if (hi < state.frames.length && state.frames[hi]) return state.frames[hi];
+      if (lo < 0 && hi >= state.frames.length) break;
+    }
+    return null;
+  }
+
+  function renderFrame(index) {
+    var bmp = getNearestAvailableFrame(index);
+    if (!bmp) return;
+    var cw = state.canvasCssW, ch = state.canvasCssH;
+    ctx.clearRect(0, 0, cw, ch);
+
+    var scale = Math.max(cw / bmp.width, ch / bmp.height);
+    var dw = bmp.width * scale, dh = bmp.height * scale;
+    var dx = (cw - dw) / 2;
+    var dy = (ch - dh) / 2;
+    if (state.isMobile) dy = (ch - dh) * 0.4;
+
+    ctx.drawImage(bmp, dx, dy, dw, dh);
+    state.renderedFrame = index;
+  }
+
+  function requestFrame(frame) {
+    state.requestedFrame = frame;
+    if (!state.rafPending) {
+      state.rafPending = true;
+      requestAnimationFrame(function () {
+        renderFrame(state.requestedFrame);
+        state.rafPending = false;
+      });
+    }
+  }
+
+  /* ============================================================
+     STORY / CHAPTERS
+  ============================================================ */
+  function updateStory(progress) {
+    for (var i = 0; i < chapterEls.length; i++) {
+      var c = chapterEls[i];
+      var t = calculateChapterProgress(progress, c.start, c.end);
+      var v = chapterVisual(t, c.fadeIn, c.fadeOut);
+      c.el.style.opacity = v.opacity;
+      if (c.isPanel) {
+        c.el.style.transform = "translateY(" + v.y + "px)";
+        c.el.style.filter = v.blur > 0.05 ? "blur(" + v.blur + "px)" : "none";
+      }
+    }
+
+    if (!state.scrollPromptHidden && progress > 0.03) {
+      state.scrollPromptHidden = true;
+      dom.scrollPrompt.classList.add("is-hidden");
+    }
+  }
+
+  function updateProgressIndicator(progress) {
+    dom.progressFill.style.height = (progress * 100) + "%";
+    dom.progressDot.style.top = (progress * 100) + "%";
+  }
+
+  var atmosphereZones = [
+    { id: "anc", start: 0.24, end: 0.39 },
+    { id: "comfort", start: 0.63, end: 0.77 },
+    { id: "battery", start: 0.76, end: 0.88 }
+  ];
+  var currentAtmosphere = "";
+  function updateAtmosphere(progress) {
+    var active = "";
+    for (var i = 0; i < atmosphereZones.length; i++) {
+      var z = atmosphereZones[i];
+      if (progress >= z.start && progress <= z.end) { active = z.id; break; }
+    }
+    if (active !== currentAtmosphere) {
+      currentAtmosphere = active;
+      if (active) dom.filmSticky.setAttribute("data-atmosphere", active);
+      else dom.filmSticky.removeAttribute("data-atmosphere");
+    }
+  }
+
+  function updateProductFrame(progress) {
+    if (state.totalFrames < 2) return;
+    var idx = Math.floor(progress * (state.totalFrames - 1));
+    if (idx !== state.renderedFrame) requestFrame(idx);
+  }
+
+  /* ============================================================
+     MASTER SCROLL EXPERIENCE
+  ============================================================ */
+  function masterScrollExperience() {
+    gsap.registerPlugin(ScrollTrigger);
+
+    masterTrigger = ScrollTrigger.create({
+      trigger: dom.productFilm,
+      start: "top top",
+      end: "bottom bottom",
+      scrub: 0.35,
+      onUpdate: function (self) {
+        var progress = self.progress;
+        state.progress = progress;
+        updateProductFrame(progress);
+        updateStory(progress);
+        updateProgressIndicator(progress);
+        updateAtmosphere(progress);
+      }
+    });
+
+    // initial paint
+    updateProductFrame(0);
+    updateStory(0);
+    updateProgressIndicator(0);
+    updateAtmosphere(0);
+
+    setupIntroTextEntrance();
+    setupPostFilmReveals();
+  }
+
+  function setupIntroTextEntrance() {
+    var lines = document.querySelectorAll(".intro-brand span");
+    gsap.from(lines, {
+      opacity: 0,
+      y: 24,
+      letterSpacing: "0.12em",
+      duration: 1.1,
+      stagger: 0.12,
+      ease: "power3.out",
+      delay: 0.15
+    });
+    gsap.from([".intro-tagline", ".intro-caption"], {
+      opacity: 0,
+      y: 16,
+      duration: 1,
+      stagger: 0.1,
+      delay: 0.5,
+      ease: "power2.out"
+    });
+  }
+
+  function setupPostFilmReveals() {
+    var els = document.querySelectorAll(".reveal-up");
+    els.forEach(function (el) {
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 85%",
+        onEnter: function () { el.classList.add("is-visible"); }
+      });
+    });
+  }
+
+  /* ============================================================
+     REDUCED MOTION FALLBACK
+  ============================================================ */
+  function setupReducedMotion() {
+    state.reducedMotion = true;
+    dom.body.classList.add("reduced-motion");
+  }
+
+  /* ============================================================
+     INTERACTIONS
+  ============================================================ */
+  // Chapter anchors live inside the pinned .product-film__sticky container, where
+  // every panel shares position:absolute inset:0 — their DOM rects are identical
+  // regardless of which chapter they represent. scrollIntoView() would jump to the
+  // same spot for all of them, so chapter links resolve a scroll target from the
+  // master ScrollTrigger's pixel range instead.
+  function scrollToChapterProgress(startProgress) {
+    if (!masterTrigger) return;
+    var range = masterTrigger.end - masterTrigger.start;
+    var target = masterTrigger.start + startProgress * range;
+    window.scrollTo({ top: target, behavior: state.reducedMotion ? "auto" : "smooth" });
+  }
+
+  function setupInteractions() {
+    var chapterAnchorIds = { "sound-anchor": true, "anc-anchor": true, "design-anchor": true };
+    var navLinks = document.querySelectorAll('.nav__links a[href^="#"], a[href^="#"]');
+    navLinks.forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        var id = a.getAttribute("href");
+        if (id.length <= 1) return;
+        var bareId = id.slice(1);
+
+        if (chapterAnchorIds[bareId]) {
+          if (state.reducedMotion) {
+            var rmTarget = document.querySelector('.rm-story [data-anchor="' + bareId.replace("-anchor", "") + '"]');
+            if (rmTarget) {
+              e.preventDefault();
+              rmTarget.scrollIntoView({ behavior: "auto", block: "start" });
+              return;
+            }
+          } else {
+            var entry = chapterEls.filter(function (c) { return c.el.id === bareId; })[0];
+            if (entry && masterTrigger) {
+              e.preventDefault();
+              scrollToChapterProgress(entry.start);
+              return;
+            }
+          }
+        }
+
+        var target = document.querySelector(id);
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: state.reducedMotion ? "auto" : "smooth", block: "start" });
+        }
+      });
+    });
+  }
+
+  /* ============================================================
+     RESIZE
+  ============================================================ */
+  function setupResize() {
+    var onResize = debounce(function () {
+      resizeCanvas();
+      if (typeof ScrollTrigger !== "undefined") ScrollTrigger.refresh();
+    }, 150);
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
+  }
+
+  /* ============================================================
+     LOADER
+  ============================================================ */
+  function hideLoader() {
+    if (typeof gsap !== "undefined") {
+      gsap.to(dom.loader, {
+        opacity: 0,
+        scale: 1.05,
+        duration: 0.8,
+        ease: "power2.out",
+        onComplete: function () {
+          dom.loader.style.display = "none";
+        }
+      });
+    } else {
+      dom.loader.style.transition = "opacity .6s ease";
+      dom.loader.style.opacity = "0";
+      setTimeout(function () { dom.loader.style.display = "none"; }, 650);
+    }
+    dom.loader.classList.add("is-hidden");
+  }
+
+  /* ============================================================
+     INIT
+  ============================================================ */
+  function init() {
+    cacheDom();
+    setupGrain();
+    setupNavigation();
+    setupResize();
+
+    var prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (window.matchMedia("(pointer: fine)").matches) {
+      setupCursor();
+    } else {
+      dom.body.classList.add("no-custom-cursor");
+    }
+
+    if (prefersReduced) {
+      setupReducedMotion();
+      setupCanvas();
+      setupInteractions();
+      loadVideo()
+        .then(function () {
+          return seekTo(Math.max(0, (dom.video.duration || 1) - 0.05));
+        })
+        .then(function () {
+          var off = document.createElement("canvas");
+          off.width = dom.video.videoWidth; off.height = dom.video.videoHeight;
+          off.getContext("2d").drawImage(dom.video, 0, 0);
+          return createImageBitmap(off);
+        })
+        .then(function (bmp) {
+          state.frames = [bmp];
+          state.totalFrames = 1;
+          state.highestExtractedIndex = 0;
+          renderFrame(0);
+          hideLoader();
+        })
+        .catch(function () { hideLoader(); });
+      return;
+    }
+
+    setupCanvas();
+    setupInteractions();
+
+    loadVideo()
+      .then(prepareFrames)
+      .then(function () {
+        state.ready = true;
+        hideLoader();
+        masterScrollExperience();
+      })
+      .catch(function (err) {
+        console.error("Airwave Max XR: video preparation failed", err);
+        hideLoader();
+      });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+</body>
+</html>

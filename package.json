@@ -1,0 +1,12 @@
+{
+  "name": "airwave-max-xr",
+  "version": "1.0.0",
+  "description": "Airwave Max XR — cinematic scroll-driven product website",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
